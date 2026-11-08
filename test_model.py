@@ -1,0 +1,38 @@
+"""Tests de qualité du modèle (une "porte de qualité" avant la mise en production)."""
+import joblib
+import mlflow
+from mlflow import MlflowClient
+from sklearn.metrics import accuracy_score, f1_score
+
+from common import load_split
+
+# Seuils minimaux fixés par l'équipe : un modèle en dessous ne doit pas être déployé
+MIN_ACCURACY = 0.80
+MIN_F1 = 0.40
+
+model = joblib.load("model.joblib")
+X_train, X_test, y_train, y_test = load_split()
+y_pred = model.predict(X_test)
+
+
+def test_accuracy_minimale():
+    # TODO 8 : l'accuracy mesurée doit être supérieure ou égale au seuil
+    assert accuracy_score(y_test, y_pred) >= MIN_ACCURACY
+
+
+def test_f1_minimal():
+    # TODO 9 : même chose pour le F1 de la classe 1
+    assert f1_score(y_test, y_pred) >= MIN_F1
+
+
+def test_sortie_binaire():
+    # Le modèle ne doit renvoyer que des 0 et des 1
+    assert set(y_pred) <= {0, 1}
+
+
+def test_champion_dans_le_registre():
+    # Le registre doit contenir une version « champion » dont le F1 respecte le seuil
+    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    # TODO 10 : récupérer la version qui porte l'alias « champion »
+    version = MlflowClient().get_model_version_by_alias("churn-model", "champion")
+    assert float(version.tags["f1"]) >= MIN_F1

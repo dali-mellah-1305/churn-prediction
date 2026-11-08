@@ -1,0 +1,9 @@
+pandas
+scikit-learn==1.9.1
+joblib
+mlflow
+fastapi
+uvicorn
+pydantic
+httpx
+pytest
