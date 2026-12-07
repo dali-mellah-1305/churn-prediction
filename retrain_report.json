@@ -1,0 +1,12 @@
+{
+  "scores": {
+    "logreg": 0.5056,
+    "random_forest": 0.6156,
+    "extra_trees": 0.6132,
+    "gradient_boosting": 0.6063,
+    "hist_gb": 0.6039
+  },
+  "best": "random_forest",
+  "champion_f1": 0.6198,
+  "promoted": false
+}
