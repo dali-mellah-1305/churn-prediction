@@ -1,5 +1,4 @@
 """Tests automatiques de l'API. Lancer avec : pytest -v"""
-import pytest
 from fastapi.testclient import TestClient
 
 from api import app
@@ -32,9 +31,8 @@ def test_predict_valide():
     response = client.post("/predict", json=VALID)
     assert response.status_code == 200
     body = response.json()
-    # TODO 4 : la prédiction est 0 ou 1, la probabilité est entre 0 et 1
-    assert body["prediction"] in [0, 1]
-    assert 0 <= body["probabilite_churn"] <= 1
+    assert body["churn"] in (0, 1)
+    assert 0 <= body["probabilite"] <= 1
 
 
 def test_predict_age_negatif():
@@ -56,6 +54,12 @@ def test_predict_pays_inconnu():
     # TODO 7 : écrire ce test vous-même : un client avec Geography = "Tunisia"
     # doit être refusé (code 422)
     data = {**VALID, "Geography": "Tunisia"}
+    response = client.post("/predict", json=data)
+    assert response.status_code == 422
+
+
+def test_predict_type_invalide():
+    data = {**VALID, "Age": "abc"}
     response = client.post("/predict", json=data)
     assert response.status_code == 422
 
